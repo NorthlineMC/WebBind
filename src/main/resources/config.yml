@@ -1,0 +1,25 @@
+# WebBind 插件配置文件
+# 网站验证服务的地址（与 Web 共用 3000 端口）
+api-url: "http://localhost:3000/api/game/confirm-verify"
+
+# 后台服务器列表中复制本服独立 API Key，用于绑定、同步、时长及奖励
+api-key: ""
+
+# /wb bind <验证码>、/wb sync、/wb prize roll、/wb prize get <兑换码>、/wb reload
+# 背包同步功能
+# sync-url：背包数据上报地址
+sync-url: "http://localhost:3000/api/inventory/sync"
+# sync-interval：同步间隔（秒），默认 60 秒
+sync-interval: 60
+
+# 时长上报，后台保存服务器后复制独立密钥，重启生效
+server-id: "main"
+session-url: "http://localhost:3000/api/realms/session"
+
+# 以下映射用于预设奖励。网站自定义奖励可直接下发控制台指令，仅连接可信网站。
+rewards:
+  carrot: "minecraft:give {player} minecraft:golden_carrot 8"
+  diamond: "minecraft:give {player} minecraft:diamond 1"
+  # vip7: "lp user {player} parent addtemp vip 7d"
+  # coins: "eco give {player} 100"
+

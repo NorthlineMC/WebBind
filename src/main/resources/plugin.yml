@@ -1,0 +1,12 @@
+name: WebBind
+version: "1.11"
+main: com.ctmc.verify.CTMCVerify
+api-version: 1.21
+description: NorthLine 北境线网站绑定、时长统计与奖品发放插件
+commands:
+  wb:
+    description: 网站绑定、背包同步与领奖
+    usage: /wb help | bind <验证码> | sync | prize roll | prize get <兑换码> | reload
+permissions:
+  webbind.reload:
+    default: op
