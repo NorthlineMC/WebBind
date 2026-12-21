@@ -92,7 +92,7 @@ public class CTMCVerify extends JavaPlugin implements Listener {
             int status=conn.getResponseCode();
             if(status==204) return null;
             if(status!=200) throw new IOException("HTTP "+status);
-            try(InputStream in=conn.getInputStream()){return new String(in.readNBytes(4096),StandardCharsets.UTF_8);}
+            try(InputStream in=conn.getInputStream()){return new String(in.readNBytes(65536),StandardCharsets.UTF_8);}
         } finally {conn.disconnect();}
     }
 
@@ -122,7 +122,7 @@ public class CTMCVerify extends JavaPlugin implements Listener {
                     String encoded=extractJsonString(response,"command64");
                     if(encoded!=null){
                         String command=new String(Base64.getDecoder().decode(encoded),StandardCharsets.UTF_8);
-                        if(!command.contains("{player}")||command.length()>1024||!command.matches("[a-zA-Z0-9_.:-]+ +.+")||command.chars().anyMatch(Character::isISOControl)) throw new IOException();
+                        if(!validWebReward(command)) throw new IOException();
                         Bukkit.getScheduler().runTask(this,()->dispatchReward(uuid,"web",id,command));
                         return;
                     }
@@ -139,12 +139,25 @@ public class CTMCVerify extends JavaPlugin implements Listener {
     private void deliverReward(UUID uuid,String reward,String id) {
         dispatchReward(uuid,reward,id,getConfig().getString("rewards."+reward,""));
     }
+    static boolean validWebReward(String command){
+        if(command.codePointCount(0,command.length())>10000) return false;
+        for(String line:command.split("\n",-1)){
+            if(!line.contains("{player}") || !line.matches("[a-zA-Z0-9_.:-]+ +.+")
+                || line.matches("(?i)(?:[^ ]+:)?wb +.*") || line.chars().anyMatch(Character::isISOControl)) return false;
+        }
+        return true;
+    }
+
     private void dispatchReward(UUID uuid,String reward,String id,String command){
         Player p=Bukkit.getPlayer(uuid);
         boolean success=false;
         try {
             if(p!=null && p.isOnline() && !command.isBlank() && p.getName().matches("[a-zA-Z0-9_]{1,16}"))
-                success=Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("{player}",p.getName()));
+                for(String line:command.split("\n")){
+                    success=false;
+                    success=Bukkit.dispatchCommand(Bukkit.getConsoleSender(),line.replace("{player}",p.getName()));
+                    if(!success) break;
+                }
         } catch(RuntimeException ex){getLogger().warning(ex.getMessage());}
         if(p!=null) p.sendMessage(success?"§a奖励指令已提交":"§c发奖失败，请联系管理员核实 #"+id);
         getLogger().info("奖励 #"+id+" "+reward+" "+uuid+" 指令提交="+success);
@@ -205,7 +218,7 @@ public class CTMCVerify extends JavaPlugin implements Listener {
         getLogger().info("背包存档目录 "+worldRoot);
         startInventorySync();
 
-        getLogger().info("WebBind v1.11 已启用 - DAT 文件推送模式");
+        getLogger().info("WebBind v1.12 已启用 - DAT 文件推送模式");
         getLogger().info("  背包同步: " + syncUrl + " (每 " + syncInterval + " 秒)");
     }
 

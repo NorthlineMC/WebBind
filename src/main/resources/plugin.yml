@@ -1,5 +1,5 @@
 name: WebBind
-version: "1.11"
+version: "1.12"
 main: com.ctmc.verify.CTMCVerify
 api-version: 1.21
 description: NorthLine 北境线网站绑定、时长统计与奖品发放插件

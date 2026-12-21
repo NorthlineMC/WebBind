@@ -9,6 +9,15 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WebBindTest {
+    @Test void multilineRewards(){
+        String prefix="give {player} diamond\ntell {player} ";
+        String full=prefix+"箱".repeat(10000-prefix.length());
+        assertTrue(CTMCVerify.validWebReward(full));
+        assertFalse(CTMCVerify.validWebReward(full+"a"));
+        assertFalse(CTMCVerify.validWebReward(prefix+"ok\ngive @a diamond"));
+        assertFalse(CTMCVerify.validWebReward("wb prize get {player}"));
+    }
+
     @Test void permissionsAndCompletions() {
         assertEquals(List.of("bind","sync","prize","help"), CTMCVerify.completions(false,new String[]{""}));
         assertEquals(List.of("reload"), CTMCVerify.completions(true,new String[]{"re"}));
